@@ -54,15 +54,15 @@ menupopup#context-openlinkinusercontext-popup,
      3. 排除：已勾选复选/单选、带图标、menulist 内的、unified-nav-current
   */
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu) 
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup) 
     > menuitem:not(.menuitem-iconic,[type="checkbox"][checked],[type="radio"][checked],.in-menulist,.in-menulist menuitem,.unified-nav-current),
 
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu)
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup)
     > menu:not(.openintabs-menuitem,.menu-iconic,[type="checkbox"][checked],[type="radio"][checked],.in-menulist,.in-menulist menu,.unified-nav-current),
 
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu)
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup)
     > menucaption {
       padding-inline-start: calc(
         var(--fp-contextmenu-menuitem-padding-inline)
