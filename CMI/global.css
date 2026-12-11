@@ -54,15 +54,15 @@ menupopup#context-openlinkinusercontext-popup,
      3. 排除：已勾选复选/单选、带图标、menulist 内的、unified-nav-current
   */
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup) 
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup,#context_zenSpaceLockPopup) 
     > menuitem:not(.menuitem-iconic,[type="checkbox"][checked],[type="radio"][checked],.in-menulist,.in-menulist menuitem,.unified-nav-current),
 
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup)
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup,#context_zenSpaceLockPopup)
     > menu:not(.openintabs-menuitem,.menu-iconic,[type="checkbox"][checked],[type="radio"][checked],.in-menulist,.in-menulist menu,.unified-nav-current),
 
   :not(:not(menubar) > menu, #ContentSelectDropdown)
-    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup)
+    > menupopup:not(#zenCreateNewPopup,#new-tab-button-popup,#zenSiteDataActions,#pictureInPictureToggleContextMenu,menupopup[data-l10n-id="popup-notification-more-actions-button"],#viewButton > menupopup:nth-child(1),#blockedPopupOptions,.urlbarView-result-menu,#zen-little-window-spaces-popup,#context_zenSpaceLockPopup)
     > menucaption {
       padding-inline-start: calc(
         var(--fp-contextmenu-menuitem-padding-inline)
@@ -111,7 +111,9 @@ menupopup#context-openlinkinusercontext-popup,
     menupopup#chatbot-menupopup:has(> menuitem:not([hidden])[checked]),
     menupopup#sidebar-history-menu:has(> menuitem:not([hidden])[checked]),
     #mainPopupSet > menupopup:not(#backForwardMenu):has(> menuitem:not([hidden])[checked]),
-    #table-widget-column-select:has(> menuitem:not([hidden])[checked])
+    #table-widget-column-select:has(> menuitem:not([hidden])[checked]),
+    /* Zen Space Lock */
+    #context_zenSpaceLockPopup:has(> menuitem:not([hidden])[checked])
   
   ) {
     --checkmark-margin-left: var(--checkmark-margin-left_cover);
@@ -149,7 +151,9 @@ menupopup#context-openlinkinusercontext-popup,
     menupopup#chatbot-menupopup:has(> menuitem:not([hidden]):is([type="checkbox"], [type="radio"])),
     menupopup#sidebar-history-menu:has(> menuitem:not([hidden]):is([type="checkbox"], [type="radio"])),
     #mainPopupSet > menupopup:not(#backForwardMenu):has(> menuitem:not([hidden]):is([type="checkbox"], [type="radio"])),
-    #table-widget-column-select:has(> menuitem:not([hidden])[checked])
+    #table-widget-column-select:has(> menuitem:not([hidden])[type="checkbox"]),
+    /* Zen Space Lock */
+    #context_zenSpaceLockPopup:has(> menuitem:not([hidden])[type="checkbox"])
   ) {
     --checkmark-margin-left: var(--checkmark-margin-left_cover);
     --checkmark-margin-right: var(--checkmark-margin-right_cover);
