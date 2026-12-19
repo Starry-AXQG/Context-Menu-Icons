@@ -710,3 +710,43 @@
   // Cleanup: Remove the class when the page is unloaded.
   window.addEventListener('unload', () => body.classList.remove('show-bookmarks'));
 })();
+
+// 🧩 Zen 1.27+: restore the Add to Essentials button in the tab context menu top bar
+// Zen moved #context_zen-add-essential into "Move Tab" (#moveTabOptionsMenu). Add a proxy wired to
+// Zen's command instead of moving Zen's node, which ZenFolders.mjs puts back into that submenu.
+(() => {
+  const ID = 'cmi-zen-add-essential';
+  const sync = (menu) => {
+    const orig = document.getElementById('context_zen-add-essential');
+    const cmd = document.getElementById('cmd_contextZenAddToEssentials');
+    let proxy = document.getElementById(ID);
+    if (!orig || !cmd || orig.parentElement === menu ||
+        Services.prefs.getBoolPref('cmi-Disable-Better-Context-Menu', false)) {
+      proxy?.remove();
+      return;
+    }
+    if (!proxy) {
+      proxy = document.createXULElement('menuitem');
+      proxy.id = ID;
+      proxy.setAttribute('command', 'cmd_contextZenAddToEssentials');
+      proxy.setAttribute('data-l10n-id', 'tab-context-zen-move-to-essentials');
+      const anchor = ['#context_zen-remove-essential', '#context_pinTab', '#context_bookmarkTab']
+        .map((s) => menu.querySelector(`:scope > ${s}`)).find(Boolean);
+      anchor ? anchor.before(proxy) : menu.prepend(proxy);
+    }
+    proxy.hidden = orig.hidden || !!TabContextMenu.contextTab?.hasAttribute('zen-essential');
+    proxy.toggleAttribute('disabled', cmd.hasAttribute('disabled'));
+  };
+  const onShowing = (e) => {
+    if (e.target.id !== 'tabContextMenu') return;
+    sync(e.target);
+    queueMicrotask(() => sync(e.target)); // re-sync after Zen's own popupshowing handlers
+  };
+  const unload = () => {
+    window.removeEventListener('popupshowing', onShowing);
+    document.getElementById(ID)?.remove();
+  };
+  window.addEventListener('popupshowing', onShowing);
+  window.addUnloadListener?.(unload);
+  window.addEventListener('unload', unload, { once: true });
+})();

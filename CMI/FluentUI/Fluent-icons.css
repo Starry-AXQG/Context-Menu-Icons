@@ -1466,6 +1466,7 @@ This rule is used to remove the native "√" icon, making it convenient to inser
   }
 
   #context_zen-add-essential,
+  #cmi-zen-add-essential,
   #context_zen-edit-pinned-page {
     --menu-image: url("essential-add.svg");
   }
