@@ -23,14 +23,6 @@
                 "chrome://browser/content/browser.xhtml"
             ],
             "loadOrder": 20
-        },
-        "JS/CMI-essentials.uc.js": {
-            "name": "CMI Essentials Button",
-            "description": "Restores the Add to Essentials button in the tab context menu action bar on Zen 1.27b+.",
-            "include": [
-                "chrome://browser/content/browser.xhtml"
-            ],
-            "loadOrder": 25
         }
     },
     "preferences": "preferences.json",
