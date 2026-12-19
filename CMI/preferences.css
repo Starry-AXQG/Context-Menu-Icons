@@ -47,7 +47,7 @@ menuseparator:first-of-type {
   }
 
 /* -------------------------- Tab button style -------------------------- */
-#tabContextMenu :is(
+#tabContextMenu > :is(
     #context_reloadTab,
     #context_reloadSelectedTabs,
     #context_zen-add-essential,
@@ -73,7 +73,7 @@ menuseparator:first-of-type {
 }
 
 /* Hide menu text */
-#tabContextMenu :is(
+#tabContextMenu > :is(
     #context_reloadTab,
     #context_reloadSelectedTabs,
     #context_zen-add-essential,
@@ -87,14 +87,14 @@ menuseparator:first-of-type {
 ) .menu-text {
     display: none !important;
 }
-menuitem#context_zen-add-essential[badge]::after {
+#tabContextMenu > menuitem#context_zen-add-essential[badge]::after {
   display: none !important;
   content: "" !important;
 }
 
 /* -------------------------- menu separator -------------------------- */
 :where(
-  #tabContextMenu:has(:is(#context_reloadTab, #context_reloadSelectedTabs):not([hidden])):has(:is(
+  #tabContextMenu:has(> :is(#context_reloadTab, #context_reloadSelectedTabs):not([hidden])):has(> :is(
     #context_pinTab, #context_unpinTab, #context_bookmarkTab,
     #context_pinSelectedTabs, #context_unpinSelectedTabs, #context_bookmarkSelectedTabs
   ):not([hidden]))
@@ -108,53 +108,53 @@ menuitem#context_zen-add-essential[badge]::after {
 
 /* Main rule */
 /* 1) 单 Tab（含 zen-add/zen-remove）—— 原始：pin margin-left:25% */
-#tabContextMenu:has(#context_reloadTab:not([hidden])):has(:is(#context_zen-add-essential,#context_zen-remove-essential):not([hidden])):has(:is(#context_pinTab,#context_unpinTab,#context_bookmarkTab):not([hidden])) {
+#tabContextMenu:has(> #context_reloadTab:not([hidden])):has(> :is(#context_zen-add-essential,#context_zen-remove-essential):not([hidden])):has(> :is(#context_pinTab,#context_unpinTab,#context_bookmarkTab):not([hidden])) {
     /* 单项定位覆盖：保留与原规则一致的 margin */
-    #context_reloadTab { margin-left: 0 !important; }
-    :is(#context_pinTab, #context_unpinTab) {
+    > #context_reloadTab { margin-left: 0 !important; }
+    > :is(#context_pinTab, #context_unpinTab) {
         margin-left: 25% !important;
         margin-top: calc(0px - var(--height)) !important;
     }
-    #context_zen-remove-essential { margin-left: 37.5% !important; margin-top: calc(0px - var(--height)) !important; }
-    #context_zen-add-essential { margin-left: 50% !important; margin-top: calc(0px - var(--height)) !important; }
-    #context_bookmarkTab { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_zen-remove-essential { margin-left: 37.5% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_zen-add-essential { margin-left: 50% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_bookmarkTab { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
 }
 
 /* 2) 多 Tab 选中（含 zen-add/zen-remove）—— 与 1) 等价布局（复用同样的偏移） */
-#tabContextMenu:has(#context_reloadSelectedTabs:not([hidden])):has(:is(#context_zen-add-essential,#context_zen-remove-essential):not([hidden])):has(:is(#context_pinSelectedTabs,#context_unpinSelectedTabs,#context_bookmarkSelectedTabs):not([hidden])) {
-    #context_reloadSelectedTabs { margin-left: 0 !important; }
-    :is(#context_pinSelectedTabs, #context_unpinSelectedTabs) {
+#tabContextMenu:has(> #context_reloadSelectedTabs:not([hidden])):has(> :is(#context_zen-add-essential,#context_zen-remove-essential):not([hidden])):has(> :is(#context_pinSelectedTabs,#context_unpinSelectedTabs,#context_bookmarkSelectedTabs):not([hidden])) {
+    > #context_reloadSelectedTabs { margin-left: 0 !important; }
+    > :is(#context_pinSelectedTabs, #context_unpinSelectedTabs) {
         margin-left: 25% !important;
         margin-top: calc(0px - var(--height)) !important;
     }
     /* zen-add/zen-remove 使用同一 ID，因此不重复列出 "Selected" 变体 */
-    #context_zen-remove-essential { margin-left: 37.5% !important; margin-top: calc(0px - var(--height)) !important; }
-    #context_zen-add-essential { margin-left: 50% !important; margin-top: calc(0px - var(--height)) !important; }
-    #context_bookmarkSelectedTabs { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_zen-remove-essential { margin-left: 37.5% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_zen-add-essential { margin-left: 50% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_bookmarkSelectedTabs { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
 }
 
 /* 3) TabGroup（不包含 zen-add/zen-remove 在排列时的占位）—— pin margin-left:37.5% */
-#tabContextMenu:has(#context_reloadTab:not([hidden])):has(:is(#context_pinTab,#context_unpinTab,#context_bookmarkTab):not([hidden])) {
-    #context_reloadTab { margin-left: 0 !important; }
-    :is(#context_pinTab, #context_unpinTab) {
+#tabContextMenu:has(> #context_reloadTab:not([hidden])):has(> :is(#context_pinTab,#context_unpinTab,#context_bookmarkTab):not([hidden])) {
+    > #context_reloadTab { margin-left: 0 !important; }
+    > :is(#context_pinTab, #context_unpinTab) {
         margin-left: 37.5% !important;
         margin-top: calc(0px - var(--height)) !important;
     }
-    #context_bookmarkTab { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_bookmarkTab { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
 }
 
 /* 4) TabGroup 且多选（pinSelected margin-left:37.5%） */
-#tabContextMenu:has(#context_reloadSelectedTabs:not([hidden])):has(:is(#context_pinSelectedTabs,#context_unpinSelectedTabs,#context_bookmarkSelectedTabs):not([hidden])) {
-    #context_reloadSelectedTabs { margin-left: 0 !important; }
-    :is(#context_pinSelectedTabs, #context_unpinSelectedTabs) {
+#tabContextMenu:has(> #context_reloadSelectedTabs:not([hidden])):has(> :is(#context_pinSelectedTabs,#context_unpinSelectedTabs,#context_bookmarkSelectedTabs):not([hidden])) {
+    > #context_reloadSelectedTabs { margin-left: 0 !important; }
+    > :is(#context_pinSelectedTabs, #context_unpinSelectedTabs) {
         margin-left: 37.5% !important;
         margin-top: calc(0px - var(--height)) !important;
     }
-    #context_bookmarkSelectedTabs { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
+    > #context_bookmarkSelectedTabs { margin-left: 75% !important; margin-top: calc(0px - var(--height)) !important; }
 }
 
 /* -------------------------- Gradient Animation Base（::before & :hover） -------------------------- */
-#tabContextMenu :is(
+#tabContextMenu > :is(
     #context_reloadTab,
     #context_reloadSelectedTabs,
     #context_zen-add-essential,
@@ -191,7 +191,7 @@ menuitem#context_zen-add-essential[badge]::after {
 
 /* Hover Activates Gradient Effect */
 @media not (-moz-pref("cmi-Disable-BCM-Gradient-Effect", true)) {
-  #tabContextMenu :is(#context_reloadTab,
+  #tabContextMenu > :is(#context_reloadTab,
     #context_reloadSelectedTabs,
     #context_zen-add-essential,
     #context_zen-remove-essential,
