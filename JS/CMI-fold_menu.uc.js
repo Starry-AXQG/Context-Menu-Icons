@@ -710,3 +710,294 @@
   // Cleanup: Remove the class when the page is unloaded.
   window.addEventListener('unload', () => body.classList.remove('show-bookmarks'));
 })();
+
+
+// 🧩 Clone #context_zen-add-essential to #tabContextMenu for Better Context Menu (Zen 1.27b+ temporary fix)
+(() => {
+  "use strict";
+
+  try {
+    if (typeof window.__cmiBcmEssentialCloneCleanup === "function") {
+      window.__cmiBcmEssentialCloneCleanup();
+    }
+  } catch (e) {}
+
+  const PREF_DISABLE_BCM = "cmi-Disable-Better-Context-Menu";
+  const TAB_MENU_ID = "tabContextMenu";
+  const MOVE_SUBMENU_ID = "moveTabOptionsMenu";
+  const MOVE_MENU_ID = "context_moveTabOptions";
+  const ITEM_ID = "context_zen-add-essential";
+  const CMD_ID = "cmd_contextZenAddToEssentials";
+  const CLONE_ATTR = "data-cmi-bcm-clone";
+
+  let attrObserver = null;
+  let observedSource = null;
+  let observedCmd = null;
+  let tabMenuPopup = null;
+  let initTimer = null;
+
+  function log(...args) {
+    try {
+      console.debug("[cmi-bcm-essential]", ...args);
+    } catch (e) {}
+  }
+
+  function ensureServices() {
+    try {
+      if (
+        typeof Services === "undefined" &&
+        typeof Components !== "undefined" &&
+        Components.utils &&
+        Components.utils.import
+      ) {
+        Components.utils.import("resource://gre/modules/Services.jsm");
+      }
+    } catch (e) {}
+  }
+
+  function isBetterContextMenuEnabled() {
+    ensureServices();
+    try {
+      if (typeof Services !== "undefined" && Services.prefs) {
+        return !Services.prefs.getBoolPref(PREF_DISABLE_BCM, false);
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  function getTabContextMenu() {
+    return document.getElementById(TAB_MENU_ID);
+  }
+
+  function getNativeDirectItem(tabMenu) {
+    if (!tabMenu) return null;
+    for (const child of tabMenu.children) {
+      if (child.id === ITEM_ID && !child.hasAttribute(CLONE_ATTR)) {
+        return child;
+      }
+    }
+    return null;
+  }
+
+  function getClonedDirectItem(tabMenu) {
+    if (!tabMenu) return null;
+    for (const child of tabMenu.children) {
+      if (child.id === ITEM_ID && child.hasAttribute(CLONE_ATTR)) {
+        return child;
+      }
+    }
+    return null;
+  }
+
+  function getMoveMenuSourceItem(tabMenu) {
+    const movePopup =
+      document.getElementById(MOVE_SUBMENU_ID) ||
+      (tabMenu && tabMenu.querySelector(`#${MOVE_SUBMENU_ID}`));
+    if (!movePopup) return null;
+    for (const child of movePopup.children) {
+      if (child.id === ITEM_ID && !child.hasAttribute(CLONE_ATTR)) {
+        return child;
+      }
+    }
+    return movePopup.querySelector(`#${ITEM_ID}:not([${CLONE_ATTR}])`);
+  }
+
+  function disconnectAttrObserver() {
+    if (attrObserver) {
+      try {
+        attrObserver.disconnect();
+      } catch (e) {}
+      attrObserver = null;
+    }
+    observedSource = null;
+    observedCmd = null;
+  }
+
+  function syncCloneAttributes(source, clone) {
+    if (!source || !clone) return;
+    try {
+      clone.hidden = source.hidden;
+
+      const cmd = document.getElementById(CMD_ID);
+      const isDisabled = cmd
+        ? cmd.hasAttribute("disabled")
+        : source.hasAttribute("disabled");
+      clone.toggleAttribute("disabled", isDisabled);
+
+      for (const attr of ["label", "accesskey", "badge", "data-l10n-id", "command"]) {
+        if (source.hasAttribute(attr)) {
+          const val = source.getAttribute(attr);
+          if (clone.getAttribute(attr) !== val) {
+            clone.setAttribute(attr, val);
+          }
+        } else if (clone.hasAttribute(attr)) {
+          clone.removeAttribute(attr);
+        }
+      }
+    } catch (e) {
+      console.warn("[cmi-bcm-essential] syncCloneAttributes error", e);
+    }
+  }
+
+  function ensureAttrObserver(source) {
+    const cmd = document.getElementById(CMD_ID);
+    if (attrObserver && observedSource === source && observedCmd === cmd) {
+      return;
+    }
+    disconnectAttrObserver();
+    if (!source) return;
+
+    attrObserver = new MutationObserver(() => {
+      const tabMenu = getTabContextMenu();
+      const clone = getClonedDirectItem(tabMenu);
+      if (clone) {
+        syncCloneAttributes(source, clone);
+      }
+    });
+
+    try {
+      attrObserver.observe(source, {
+        attributes: true,
+        attributeFilter: ["hidden", "disabled", "label", "accesskey", "badge", "data-l10n-id", "command"],
+      });
+      observedSource = source;
+      if (cmd) {
+        attrObserver.observe(cmd, {
+          attributes: true,
+          attributeFilter: ["disabled"],
+        });
+        observedCmd = cmd;
+      }
+    } catch (e) {
+      console.warn("[cmi-bcm-essential] failed to observe source attributes", e);
+    }
+  }
+
+  function removeClone() {
+    disconnectAttrObserver();
+    const tabMenu = getTabContextMenu();
+    const clone = getClonedDirectItem(tabMenu);
+    if (clone && clone.parentNode) {
+      try {
+        clone.parentNode.removeChild(clone);
+        log("removed cloned", ITEM_ID);
+      } catch (e) {}
+    }
+  }
+
+  function ensureClonedEssentialItem() {
+    const tabMenu = getTabContextMenu();
+    if (!tabMenu) return false;
+
+    // Precondition 1: cmi-Disable-Better-Context-Menu is false (Better Context Menu enabled)
+    if (!isBetterContextMenuEnabled()) {
+      removeClone();
+      return false;
+    }
+
+    // Precondition 2: #tabContextMenu does not already have a native direct #context_zen-add-essential
+    if (getNativeDirectItem(tabMenu)) {
+      removeClone();
+      return false;
+    }
+
+    const source = getMoveMenuSourceItem(tabMenu);
+    if (!source) return false;
+
+    let clone = getClonedDirectItem(tabMenu);
+    if (!clone) {
+      // Shallow clone lets MozMenuItem render its own internal icon/text nodes cleanly without duplicating children
+      clone = source.cloneNode(false);
+      clone.setAttribute(CLONE_ATTR, "true");
+      clone.removeAttribute("_moz-menuactive");
+
+      // Insert after #context_moveTabOptions so document.getElementById("context_zen-add-essential")
+      // keeps resolving to Zen's original node inside #moveTabOptionsMenu (preventing ZenFolders from moving the clone)
+      const moveOptionsMenu =
+        tabMenu.querySelector(`:scope > #${MOVE_MENU_ID}`) ||
+        document.getElementById(MOVE_MENU_ID);
+      if (moveOptionsMenu && moveOptionsMenu.parentNode === tabMenu) {
+        moveOptionsMenu.after(clone);
+      } else {
+        tabMenu.appendChild(clone);
+      }
+      log("cloned", ITEM_ID, "into #tabContextMenu");
+    }
+
+    syncCloneAttributes(source, clone);
+    ensureAttrObserver(source);
+    return true;
+  }
+
+  function onPopupShowing(e) {
+    if (e.target !== tabMenuPopup) return;
+    ensureClonedEssentialItem();
+  }
+
+  function init() {
+    const tabMenu = getTabContextMenu();
+    if (!tabMenu) return false;
+
+    if (tabMenuPopup !== tabMenu) {
+      if (tabMenuPopup) {
+        try {
+          tabMenuPopup.removeEventListener("popupshowing", onPopupShowing);
+        } catch (e) {}
+      }
+      tabMenuPopup = tabMenu;
+      tabMenuPopup.addEventListener("popupshowing", onPopupShowing);
+    }
+
+    ensureClonedEssentialItem();
+    return true;
+  }
+
+  const prefObserver = {
+    observe(subject, topic, data) {
+      if (data === PREF_DISABLE_BCM) {
+        ensureClonedEssentialItem();
+      }
+    },
+  };
+
+  ensureServices();
+  try {
+    if (typeof Services !== "undefined" && Services.prefs && Services.prefs.addObserver) {
+      Services.prefs.addObserver(PREF_DISABLE_BCM, prefObserver, false);
+    }
+  } catch (e) {}
+
+  function cleanup() {
+    clearTimeout(initTimer);
+    try {
+      if (typeof Services !== "undefined" && Services.prefs && Services.prefs.removeObserver) {
+        Services.prefs.removeObserver(PREF_DISABLE_BCM, prefObserver);
+      }
+    } catch (e) {}
+    if (tabMenuPopup) {
+      try {
+        tabMenuPopup.removeEventListener("popupshowing", onPopupShowing);
+      } catch (e) {}
+      tabMenuPopup = null;
+    }
+    removeClone();
+  }
+
+  window.__cmiBcmEssentialCloneCleanup = cleanup;
+  window.addEventListener("unload", cleanup, { once: true });
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    init();
+    initTimer = setTimeout(init, 300);
+  } else {
+    window.addEventListener(
+      "load",
+      () => {
+        init();
+        initTimer = setTimeout(init, 300);
+      },
+      { once: true }
+    );
+  }
+})();
+

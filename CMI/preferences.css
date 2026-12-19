@@ -14,8 +14,6 @@
 /* 2. Better Context Menu */
 @media not (-moz-pref("cmi-Disable-Better-Context-Menu", true)) {
 
-  /* -------------------------- Better Context Menu -------------------------- */
-
   :root {
     --tab-action-width: 25%;
     --tab-action-height: 42px;
