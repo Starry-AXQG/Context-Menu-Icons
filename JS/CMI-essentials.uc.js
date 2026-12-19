@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name           CMI-essentials.uc.js
 // @description    Restores the Add to Essentials quick button in #tabContextMenu for Zen 1.27b+
-// @author         ItsTatsuya
+// @author         Starry-AXQG
 // @version        v1.0
 // @include        main
 // @grant          none
